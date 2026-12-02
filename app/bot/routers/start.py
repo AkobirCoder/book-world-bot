@@ -252,6 +252,7 @@ async def on_language_selected(
         first_name=callback.from_user.first_name,
         language=lang,
     )
+    # Use NEW language for callback answer
     await callback.answer(t(lang, "language_saved"))
     if callback.message:
         await callback.message.answer(
