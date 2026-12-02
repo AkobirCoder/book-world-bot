@@ -56,6 +56,7 @@ class AdminMenuCB(CallbackData, prefix="adm"):
 
 class AdminOrdersPageCB(CallbackData, prefix="aopg"):
     page: int
+    cat_idx: int = -1
 
 
 class AdminOrderViewCB(CallbackData, prefix="aov"):
@@ -87,3 +88,8 @@ class AdminSearchTypeCB(CallbackData, prefix="asrc"):
 
 class AdminBroadcastCB(CallbackData, prefix="abrd"):
     action: str  # "skip_photo" | "send" | "cancel"
+
+
+class AdminOrderCategoryCB(CallbackData, prefix="aocat"):
+    cat_idx: int
+    page: int = 0
