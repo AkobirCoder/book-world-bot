@@ -3,7 +3,7 @@
 import html
 import re
 
-from aiogram import F, Router
+from aiogram import Bot, F, Router
 from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, Message
 
@@ -18,10 +18,37 @@ from app.bot.keyboards.customer import (
 )
 from app.bot.states import OrderFlow, ReceiptUpload
 from app.config import Settings
-from app.database.repositories import BookRepository, OrderRepository
+from app.database.repositories import BookRepository, OrderRepository, UserRepository
 from app.i18n import format_uzs, t
 
 router = Router(name="order")
+
+
+async def notify_admins_new_order(
+    bot: Bot,
+    order: dict,
+    settings: Settings,
+    user_repo: UserRepository,
+) -> None:
+    """Send new order notification to all admins."""
+    book = order.get("book_snapshot") or {}
+    category = book.get("category", "Noma'lum")
+    text = (
+        f"🆕 <b>Yangi buyurtma!</b>\n\n"
+        f"📦 Buyurtma ID: <code>{html.escape(order['order_id'])}</code>\n"
+        f"📘 Kitob: <b>{html.escape(book.get('title', ''))}</b>\n"
+        f"📂 Kategoriya: {html.escape(category)}\n"
+        f"💰 Summa: {format_uzs(order.get('amount_uzs', 0))} so‘m\n\n"
+        f"👤 Xaridor: {html.escape(order.get('customer_name', ''))}\n"
+        f"📞 Telefon: {html.escape(order.get('phone', ''))}\n"
+        f"📍 Manzil: {html.escape(order.get('address', ''))}\n"
+        f"💬 Izoh: {html.escape(order.get('note') or '-')}"
+    )
+    for admin_id in settings.admin_ids:
+        try:
+            await bot.send_message(chat_id=admin_id, text=text)
+        except Exception:
+            pass  # Ignore failed sends (blocked, etc.)
 
 PHONE_RE = re.compile(r"^\+?[0-9\s\-\(\)]{7,20}$")
 
@@ -184,8 +211,10 @@ async def on_customer_address(
 async def on_customer_note(
     message: Message,
     state: FSMContext,
+    bot: Bot,
     book_repo: BookRepository,
     order_repo: OrderRepository,
+    user_repo: UserRepository,
     settings: Settings,
     lang: str,
 ) -> None:
@@ -241,6 +270,9 @@ async def on_customer_note(
             "amount_uzs": updated_book["price_uzs"],
         }
     )
+
+    # Notify admins about new order
+    await notify_admins_new_order(bot, order, settings, user_repo)
 
     await state.clear()
     await message.answer(
