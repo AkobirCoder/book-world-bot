@@ -390,17 +390,29 @@ class OrderRepository:
         return True
 
     async def list_paginated(
-        self, page: int, per_page: int = 5
+        self, page: int, per_page: int = 5, category: str | None = None
     ) -> tuple[list[dict[str, Any]], int]:
-        total = await self._col.count_documents({})
+        query: dict[str, Any] = {}
+        if category:
+            query["book_snapshot.category"] = category
+        total = await self._col.count_documents(query)
         skip = max(page, 0) * per_page
         cursor = (
-            self._col.find({})
+            self._col.find(query)
             .sort("created_at", DESCENDING)
             .skip(skip)
             .limit(per_page)
         )
         return [doc async for doc in cursor], total
+
+    async def list_categories_with_orders(self) -> list[str]:
+        """Return distinct categories that have orders."""
+        pipeline = [
+            {"$group": {"_id": "$book_snapshot.category"}},
+            {"$sort": {"_id": 1}},
+        ]
+        result = [doc async for doc in self._col.aggregate(pipeline)]
+        return [doc["_id"] for doc in result if doc["_id"]]
 
     async def list_for_courier(self, limit: int = 20) -> list[dict[str, Any]]:
         cursor = (
