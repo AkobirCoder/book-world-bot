@@ -12,7 +12,9 @@ from app.bot.filters import (
     AdminBookCatCB,
     AdminBookConfirmCB,
     AdminBroadcastCB,
+    AdminFilter,
     AdminMenuCB,
+    AdminOrderCategoryCB,
     AdminOrderReceiptCB,
     AdminOrdersPageCB,
     AdminOrderStatusCB,
@@ -41,7 +43,7 @@ def admin_back_keyboard() -> InlineKeyboardMarkup:
 
 
 def admin_orders_list_keyboard(
-    orders: list[dict], page: int, total_pages: int
+    orders: list[dict], page: int, total_pages: int, cat_idx: int = -1
 ) -> InlineKeyboardMarkup:
     builder = InlineKeyboardBuilder()
     for order in orders:
@@ -59,18 +61,41 @@ def admin_orders_list_keyboard(
         nav.append(
             InlineKeyboardButton(
                 text="⬅️ Avvalgi",
-                callback_data=AdminOrdersPageCB(page=page - 1).pack(),
+                callback_data=AdminOrdersPageCB(page=page - 1, cat_idx=cat_idx).pack(),
             )
         )
     if page < total_pages - 1:
         nav.append(
             InlineKeyboardButton(
                 text="Keyingi ➡️",
-                callback_data=AdminOrdersPageCB(page=page + 1).pack(),
+                callback_data=AdminOrdersPageCB(page=page + 1, cat_idx=cat_idx).pack(),
             )
         )
     if nav:
         builder.row(*nav)
+    builder.row(
+        InlineKeyboardButton(
+            text="⬅️ Admin menyu", callback_data=AdminMenuCB(action="menu").pack()
+        )
+    )
+    return builder.as_markup()
+
+
+def admin_order_categories_keyboard(
+    categories: list[str], page: int = 0
+) -> InlineKeyboardMarkup:
+    """Keyboard for selecting order category filter."""
+    builder = InlineKeyboardBuilder()
+    builder.button(
+        text="📋 Barcha buyurtmalar",
+        callback_data=AdminOrderCategoryCB(cat_idx=-1, page=page).pack(),
+    )
+    for idx, cat in enumerate(categories):
+        builder.button(
+            text=f"📂 {cat}",
+            callback_data=AdminOrderCategoryCB(cat_idx=idx, page=page).pack(),
+        )
+    builder.adjust(1)
     builder.row(
         InlineKeyboardButton(
             text="⬅️ Admin menyu", callback_data=AdminMenuCB(action="menu").pack()
