@@ -43,7 +43,7 @@ from app.database.repositories import (
     OrderRepository,
     UserRepository,
 )
-from app.i18n import format_uzs
+from app.i18n import format_uzs, t
 from app.services.notification_service import broadcast_announcement
 
 router = Router(name="admin")
@@ -53,7 +53,7 @@ router.callback_query.filter(AdminFilter())
 ORDERS_PER_PAGE = 5
 
 
-def _format_order_card(order: dict) -> str:
+def _format_order_card(order: dict, lang: str) -> str:
     profile = order.get("user_profile_snapshot") or {}
     book = order.get("book_snapshot") or {}
     created = order.get("created_at")
@@ -62,48 +62,48 @@ def _format_order_card(order: dict) -> str:
     username = f"@{profile['username']}" if profile.get("username") else "-"
 
     lines = [
-        f"📦 <b>Buyurtma:</b> <code>{html.escape(order['order_id'])}</code>",
-        f"🕒 Sana: {created_str}",
-        f"📌 Holat: <b>{html.escape(order.get('order_status', ''))}</b>",
-        f"💳 To‘lov: <b>{html.escape(order.get('payment_status', ''))}</b>",
+        f"📦 <b>{t(lang, 'admin_order_id')}:</b> <code>{html.escape(order['order_id'])}</code>",
+        f"🕒 {t(lang, 'admin_date')}: {created_str}",
+        f"📌 {t(lang, 'admin_status')}: <b>{html.escape(order.get('order_status', ''))}</b>",
+        f"💳 {t(lang, 'admin_payment')}: <b>{html.escape(order.get('payment_status', ''))}</b>",
         "",
-        "👤 <b>Telegram profili:</b>",
+        f"👤 <b>{t(lang, 'admin_telegram_profile')}:</b>",
         f"  • ID: <code>{profile.get('telegram_user_id', order.get('telegram_user_id'))}</code>",
         f"  • Username: {html.escape(username)}",
-        f"  • Ism: {html.escape(profile.get('first_name', ''))} | Til: {profile.get('language', 'uz')}",
+        f"  • {t(lang, 'admin_name')}: {html.escape(profile.get('first_name', ''))} | {t(lang, 'admin_language')}: {profile.get('language', 'uz')}",
         "",
-        "📝 <b>Xaridor anketasi:</b>",
-        f"  • Ism: {html.escape(order.get('customer_name', ''))}",
-        f"  • Telefon: {html.escape(order.get('phone', ''))}",
-        f"  • Manzil: {html.escape(order.get('address', ''))}",
-        f"  • Izoh: {html.escape(order.get('note') or '-')}",
+        f"📝 <b>{t(lang, 'admin_customer_form')}:</b>",
+        f"  • {t(lang, 'admin_name')}: {html.escape(order.get('customer_name', ''))}",
+        f"  • {t(lang, 'admin_phone')}: {html.escape(order.get('phone', ''))}",
+        f"  • {t(lang, 'admin_address')}: {html.escape(order.get('address', ''))}",
+        f"  • {t(lang, 'admin_note')}: {html.escape(order.get('note') or '-')}",
         "",
-        "📘 <b>Kitob:</b>",
+        f"📘 <b>{t(lang, 'admin_book')}:</b>",
         f"  • ID: <code>{html.escape(book.get('book_id', ''))}</code>",
-        f"  • Nomi: {html.escape(book.get('title', ''))}",
-        f"  • Narxi: {format_uzs(order.get('amount_uzs', 0))} so‘m",
-        f"🧾 Cheklar soni: {len(receipts)} ta",
+        f"  • {t(lang, 'admin_title')}: {html.escape(book.get('title', ''))}",
+        f"  • {t(lang, 'admin_price')}: {format_uzs(order.get('amount_uzs', 0))} so'm",
+        f"🧾 {t(lang, 'admin_receipts_count')}: {len(receipts)} ta",
     ]
     return "\n".join(lines)
 
 
 @router.message(Command("admin"))
-async def cmd_admin(message: Message, state: FSMContext) -> None:
+async def cmd_admin(message: Message, state: FSMContext, lang: str) -> None:
     await state.clear()
     await message.answer(
-        "🛠 <b>Admin boshqaruv paneli</b>\nKerakli bo‘limni tanlang:",
-        reply_markup=admin_main_menu_keyboard(),
+        t(lang, "admin_welcome"),
+        reply_markup=admin_main_menu_keyboard(lang),
     )
 
 
 @router.callback_query(AdminMenuCB.filter(F.action == "menu"))
-async def on_admin_menu(callback: CallbackQuery, state: FSMContext) -> None:
+async def on_admin_menu(callback: CallbackQuery, state: FSMContext, lang: str) -> None:
     await state.clear()
     await callback.answer()
     if callback.message:
         await callback.message.edit_text(
-            "🛠 <b>Admin boshqaruv paneli</b>\nKerakli bo‘limni tanlang:",
-            reply_markup=admin_main_menu_keyboard(),
+            t(lang, "admin_welcome"),
+            reply_markup=admin_main_menu_keyboard(lang),
         )
 
 
@@ -116,13 +116,14 @@ async def _render_orders_page(
     page: int,
     category: str | None = None,
     cat_idx: int = -1,
+    lang: str = "uz",
 ) -> None:
     orders, total = await order_repo.list_paginated(
         page=page, per_page=ORDERS_PER_PAGE, category=category
     )
     if total == 0:
-        cat_text = f" kategoriyasida " if category else " "
-        await callback.answer(f"Buyurtmalar{cat_text}hozircha mavjud emas.", show_alert=True)
+        cat_text = f" {t(lang, 'admin_category')} " if category else " "
+        await callback.answer(f"{t(lang, 'admin_no_orders')}{cat_text}{t(lang, 'admin_not_found')}", show_alert=True)
         return
     total_pages = max(1, math.ceil(total / ORDERS_PER_PAGE))
     page = min(max(0, page), total_pages - 1)
@@ -131,8 +132,8 @@ async def _render_orders_page(
     if callback.message:
         try:
             await callback.message.edit_text(
-                f"📋 <b>Xarid anketalari{cat_text}</b> (sahifa {page + 1}/{total_pages}, jami: {total}):",
-                reply_markup=admin_orders_list_keyboard(orders, page, total_pages, cat_idx),
+                f"📋 <b>{t(lang, 'admin_purchase_orders')}{cat_text}</b> ({t(lang, 'admin_page')} {page + 1}/{total_pages}, {t(lang, 'admin_total')}: {total}):",
+                reply_markup=admin_orders_list_keyboard(orders, page, total_pages, cat_idx, lang),
             )
         except TelegramBadRequest as exc:
             if "message is not modified" not in str(exc).lower():
@@ -141,15 +142,15 @@ async def _render_orders_page(
 
 @router.callback_query(AdminMenuCB.filter(F.action == "orders"))
 async def on_admin_orders(
-    callback: CallbackQuery, order_repo: OrderRepository
+    callback: CallbackQuery, order_repo: OrderRepository, lang: str
 ) -> None:
     """Show category selection for orders."""
     categories = await order_repo.list_categories_with_orders()
     await callback.answer()
     if callback.message:
         await callback.message.edit_text(
-            "📋 <b>Xarid anketalari</b>\nKategoriyani tanlang:",
-            reply_markup=admin_order_categories_keyboard(categories),
+            f"📋 <b>{t(lang, 'admin_purchase_orders')}</b>\n{t(lang, 'admin_select_category')}:",
+            reply_markup=admin_order_categories_keyboard(categories, lang=lang),
         )
 
 
@@ -158,6 +159,7 @@ async def on_admin_orders_category(
     callback: CallbackQuery,
     callback_data: AdminOrderCategoryCB,
     order_repo: OrderRepository,
+    lang: str,
 ) -> None:
     """Handle category selection for orders."""
     categories = await order_repo.list_categories_with_orders()
@@ -166,7 +168,7 @@ async def on_admin_orders_category(
     if cat_idx >= 0 and cat_idx < len(categories):
         category = categories[cat_idx]
     await _render_orders_page(
-        callback, order_repo, page=callback_data.page, category=category, cat_idx=cat_idx
+        callback, order_repo, page=callback_data.page, category=category, cat_idx=cat_idx, lang=lang
     )
 
 
@@ -175,6 +177,7 @@ async def on_admin_orders_page(
     callback: CallbackQuery,
     callback_data: AdminOrdersPageCB,
     order_repo: OrderRepository,
+    lang: str,
 ) -> None:
     categories = await order_repo.list_categories_with_orders()
     category = None
@@ -182,17 +185,8 @@ async def on_admin_orders_page(
     if cat_idx >= 0 and cat_idx < len(categories):
         category = categories[cat_idx]
     await _render_orders_page(
-        callback, order_repo, page=callback_data.page, category=category, cat_idx=cat_idx
+        callback, order_repo, page=callback_data.page, category=category, cat_idx=cat_idx, lang=lang
     )
-
-
-@router.callback_query(AdminOrdersPageCB.filter())
-async def on_admin_orders_page(
-    callback: CallbackQuery,
-    callback_data: AdminOrdersPageCB,
-    order_repo: OrderRepository,
-) -> None:
-    await _render_orders_page(callback, order_repo, page=callback_data.page)
 
 
 @router.callback_query(AdminOrderViewCB.filter())
@@ -200,16 +194,17 @@ async def on_admin_order_view(
     callback: CallbackQuery,
     callback_data: AdminOrderViewCB,
     order_repo: OrderRepository,
+    lang: str,
 ) -> None:
     order = await order_repo.get_by_order_id(callback_data.order_id)
     if not order:
-        await callback.answer("Buyurtma topilmadi.", show_alert=True)
+        await callback.answer(t(lang, "admin_order_not_found"), show_alert=True)
         return
     await callback.answer()
     if callback.message:
         await callback.message.edit_text(
-            _format_order_card(order),
-            reply_markup=admin_order_detail_keyboard(order, callback_data.page),
+            _format_order_card(order, lang),
+            reply_markup=admin_order_detail_keyboard(order, callback_data.page, lang),
         )
 
 
@@ -218,9 +213,10 @@ async def on_admin_order_status(
     callback: CallbackQuery,
     callback_data: AdminOrderStatusCB,
     order_repo: OrderRepository,
+    lang: str,
 ) -> None:
     if callback_data.status_idx < 0 or callback_data.status_idx >= len(ORDER_STATUSES):
-        await callback.answer("Noto‘g‘ri holat.", show_alert=True)
+        await callback.answer(t(lang, "admin_invalid_status"), show_alert=True)
         return
 
     new_status = ORDER_STATUSES[callback_data.status_idx]
@@ -230,15 +226,15 @@ async def on_admin_order_status(
         admin_id=callback.from_user.id,
     )
     if not updated:
-        await callback.answer("Buyurtma topilmadi.", show_alert=True)
+        await callback.answer(t(lang, "admin_order_not_found"), show_alert=True)
         return
 
-    await callback.answer(f"Holat yangilandi: {new_status}")
+    await callback.answer(f"{t(lang, 'admin_status_updated')}: {new_status}")
     if callback.message:
         try:
             await callback.message.edit_text(
-                _format_order_card(updated),
-                reply_markup=admin_order_detail_keyboard(updated, callback_data.page),
+                _format_order_card(updated, lang),
+                reply_markup=admin_order_detail_keyboard(updated, callback_data.page, lang),
             )
         except TelegramBadRequest:
             pass
