@@ -392,6 +392,226 @@ TEXTS: dict[str, dict[str, str]] = {
         "ru": "❌ У вас нет прав доступа к админ-панели.",
         "en": "❌ You don't have permission to access the admin panel.",
     },
+    "admin_menu_orders": {
+        "uz": "📋 Xarid anketalari",
+        "ru": "📋 Заказы на покупку",
+        "en": "📋 Purchase orders",
+    },
+    "admin_menu_add_book": {
+        "uz": "➕ Yangi kitob yuklash",
+        "ru": "➕ Загрузить новую книгу",
+        "en": "➕ Upload new book",
+    },
+    "admin_menu_stats": {
+        "uz": "📊 Statistika",
+        "ru": "📊 Статистика",
+        "en": "📊 Statistics",
+    },
+    "admin_menu_search": {
+        "uz": "🔎 Qidirish",
+        "ru": "🔎 Поиск",
+        "en": "🔎 Search",
+    },
+    "admin_menu_broadcast": {
+        "uz": "📢 E'lon yuklash",
+        "ru": "📢 Загрузить объявление",
+        "en": "📢 Upload announcement",
+    },
+    "admin_menu_courier": {
+        "uz": "🚚 Kuryer bilan bog'lanish",
+        "ru": "🚚 Связаться с курьером",
+        "en": "🚚 Contact courier",
+    },
+    "admin_back_to_menu": {
+        "uz": "⬅️ Admin menyu",
+        "ru": "⬅️ Админ меню",
+        "en": "⬅️ Admin menu",
+    },
+    "admin_prev_page": {
+        "uz": "⬅️ Avvalgi",
+        "ru": "⬅️ Предыдущая",
+        "en": "⬅️ Previous",
+    },
+    "admin_next_page": {
+        "uz": "Keyingi ➡️",
+        "ru": "Следующая ➡️",
+        "en": "Next ➡️",
+    },
+    "admin_all_orders": {
+        "uz": "📋 Barcha buyurtmalar",
+        "ru": "📋 Все заказы",
+        "en": "📋 All orders",
+    },
+    "admin_view_receipt": {
+        "uz": "🧾 Chekni ko'rish",
+        "ru": "🧾 Посмотреть чек",
+        "en": "🧾 View receipt",
+    },
+    "admin_back_to_orders": {
+        "uz": "⬅️ Buyurtmalar ro'yxati",
+        "ru": "⬅️ Список заказов",
+        "en": "⬅️ Orders list",
+    },
+    "admin_finish_photos": {
+        "uz": "✅ Rasmlarni yakunlash",
+        "ru": "✅ Завершить фото",
+        "en": "✅ Finish photos",
+    },
+    "admin_confirm_save": {
+        "uz": "✅ Tasdiqlash va saqlash",
+        "ru": "✅ Подтвердить и сохранить",
+        "en": "✅ Confirm and save",
+    },
+    "admin_restart": {
+        "uz": "🔄 Qaytadan kiritish",
+        "ru": "🔄 Ввести заново",
+        "en": "🔄 Restart input",
+    },
+    "admin_search_books": {
+        "uz": "📚 Kitoblardan qidirish",
+        "ru": "📚 Поиск по книгам",
+        "en": "📚 Search books",
+    },
+    "admin_search_orders": {
+        "uz": "📦 Buyurtmalardan qidirish",
+        "ru": "📦 Поиск по заказам",
+        "en": "📦 Search orders",
+    },
+    "admin_skip_photo": {
+        "uz": "⏭ Rasmsiz davom etish",
+        "ru": "⏭ Продолжить без фото",
+        "en": "⏭ Continue without photo",
+    },
+    "admin_confirm_send": {
+        "uz": "📢 Tasdiqlash va yuborish",
+        "ru": "📢 Подтвердить и отправить",
+        "en": "📢 Confirm and send",
+    },
+    "admin_purchase_orders": {
+        "uz": "Xarid anketalari",
+        "ru": "Заказы на покупку",
+        "en": "Purchase orders",
+    },
+    "admin_select_category": {
+        "uz": "Kategoriyani tanlang:",
+        "ru": "Выберите категорию:",
+        "en": "Select category:",
+    },
+    "admin_category": {
+        "uz": "kategoriya",
+        "ru": "категория",
+        "en": "category",
+    },
+    "admin_no_orders": {
+        "uz": "Buyurtmalar",
+        "ru": "Заказы",
+        "en": "Orders",
+    },
+    "admin_not_found": {
+        "uz": " hozircha mavjud emas.",
+        "ru": " пока не найдены.",
+        "en": " not found.",
+    },
+    "admin_page": {
+        "uz": "sahifa",
+        "ru": "страница",
+        "en": "page",
+    },
+    "admin_total": {
+        "uz": "jami",
+        "ru": "всего",
+        "en": "total",
+    },
+    "admin_order_id": {
+        "uz": "Buyurtma ID",
+        "ru": "ID заказа",
+        "en": "Order ID",
+    },
+    "admin_date": {
+        "uz": "Sana",
+        "ru": "Дата",
+        "en": "Date",
+    },
+    "admin_status": {
+        "uz": "Holat",
+        "ru": "Статус",
+        "en": "Status",
+    },
+    "admin_payment": {
+        "uz": "To'lov",
+        "ru": "Оплата",
+        "en": "Payment",
+    },
+    "admin_telegram_profile": {
+        "uz": "Telegram profili",
+        "ru": "Telegram профиль",
+        "en": "Telegram profile",
+    },
+    "admin_name": {
+        "uz": "Ism",
+        "ru": "Имя",
+        "en": "Name",
+    },
+    "admin_language": {
+        "uz": "Til",
+        "ru": "Язык",
+        "en": "Language",
+    },
+    "admin_customer_form": {
+        "uz": "Xaridor anketasi",
+        "ru": "Анкета покупателя",
+        "en": "Customer form",
+    },
+    "admin_phone": {
+        "uz": "Telefon",
+        "ru": "Телефон",
+        "en": "Phone",
+    },
+    "admin_address": {
+        "uz": "Manzil",
+        "ru": "Адрес",
+        "en": "Address",
+    },
+    "admin_note": {
+        "uz": "Izoh",
+        "ru": "Комментарий",
+        "en": "Note",
+    },
+    "admin_book": {
+        "uz": "Kitob",
+        "ru": "Книга",
+        "en": "Book",
+    },
+    "admin_title": {
+        "uz": "Nomi",
+        "ru": "Название",
+        "en": "Title",
+    },
+    "admin_price": {
+        "uz": "Narxi",
+        "ru": "Цена",
+        "en": "Price",
+    },
+    "admin_receipts_count": {
+        "uz": "Cheklar soni",
+        "ru": "Количество чеков",
+        "en": "Receipts count",
+    },
+    "admin_order_not_found": {
+        "uz": "Buyurtma topilmadi.",
+        "ru": "Заказ не найден.",
+        "en": "Order not found.",
+    },
+    "admin_invalid_status": {
+        "uz": "Noto'g'ri holat.",
+        "ru": "Неверный статус.",
+        "en": "Invalid status.",
+    },
+    "admin_status_updated": {
+        "uz": "Holat yangilandi",
+        "ru": "Статус обновлен",
+        "en": "Status updated",
+    },
 }
 
 
