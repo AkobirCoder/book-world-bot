@@ -15,6 +15,7 @@ from app.bot.filters import (
     AdminBroadcastCB,
     AdminFilter,
     AdminMenuCB,
+    AdminOrderCategoryCB,
     AdminOrderReceiptCB,
     AdminOrdersPageCB,
     AdminOrderStatusCB,
@@ -30,6 +31,7 @@ from app.bot.keyboards.admin import (
     admin_broadcast_photo_keyboard,
     admin_cancel_reply_keyboard,
     admin_main_menu_keyboard,
+    admin_order_categories_keyboard,
     admin_order_detail_keyboard,
     admin_orders_list_keyboard,
     admin_search_type_keyboard,
@@ -109,20 +111,28 @@ async def on_admin_menu(callback: CallbackQuery, state: FSMContext) -> None:
 
 
 async def _render_orders_page(
-    callback: CallbackQuery, order_repo: OrderRepository, page: int
+    callback: CallbackQuery,
+    order_repo: OrderRepository,
+    page: int,
+    category: str | None = None,
+    cat_idx: int = -1,
 ) -> None:
-    orders, total = await order_repo.list_paginated(page=page, per_page=ORDERS_PER_PAGE)
+    orders, total = await order_repo.list_paginated(
+        page=page, per_page=ORDERS_PER_PAGE, category=category
+    )
     if total == 0:
-        await callback.answer("Buyurtmalar hozircha mavjud emas.", show_alert=True)
+        cat_text = f" kategoriyasida " if category else " "
+        await callback.answer(f"Buyurtmalar{cat_text}hozircha mavjud emas.", show_alert=True)
         return
     total_pages = max(1, math.ceil(total / ORDERS_PER_PAGE))
     page = min(max(0, page), total_pages - 1)
     await callback.answer()
+    cat_text = f" — {category}" if category else ""
     if callback.message:
         try:
             await callback.message.edit_text(
-                f"📋 <b>Xarid anketalari</b> (sahifa {page + 1}/{total_pages}, jami: {total}):",
-                reply_markup=admin_orders_list_keyboard(orders, page, total_pages),
+                f"📋 <b>Xarid anketalari{cat_text}</b> (sahifa {page + 1}/{total_pages}, jami: {total}):",
+                reply_markup=admin_orders_list_keyboard(orders, page, total_pages, cat_idx),
             )
         except TelegramBadRequest as exc:
             if "message is not modified" not in str(exc).lower():
@@ -133,7 +143,47 @@ async def _render_orders_page(
 async def on_admin_orders(
     callback: CallbackQuery, order_repo: OrderRepository
 ) -> None:
-    await _render_orders_page(callback, order_repo, page=0)
+    """Show category selection for orders."""
+    categories = await order_repo.list_categories_with_orders()
+    await callback.answer()
+    if callback.message:
+        await callback.message.edit_text(
+            "📋 <b>Xarid anketalari</b>\nKategoriyani tanlang:",
+            reply_markup=admin_order_categories_keyboard(categories),
+        )
+
+
+@router.callback_query(AdminOrderCategoryCB.filter())
+async def on_admin_orders_category(
+    callback: CallbackQuery,
+    callback_data: AdminOrderCategoryCB,
+    order_repo: OrderRepository,
+) -> None:
+    """Handle category selection for orders."""
+    categories = await order_repo.list_categories_with_orders()
+    category = None
+    cat_idx = callback_data.cat_idx
+    if cat_idx >= 0 and cat_idx < len(categories):
+        category = categories[cat_idx]
+    await _render_orders_page(
+        callback, order_repo, page=callback_data.page, category=category, cat_idx=cat_idx
+    )
+
+
+@router.callback_query(AdminOrdersPageCB.filter())
+async def on_admin_orders_page(
+    callback: CallbackQuery,
+    callback_data: AdminOrdersPageCB,
+    order_repo: OrderRepository,
+) -> None:
+    categories = await order_repo.list_categories_with_orders()
+    category = None
+    cat_idx = callback_data.cat_idx
+    if cat_idx >= 0 and cat_idx < len(categories):
+        category = categories[cat_idx]
+    await _render_orders_page(
+        callback, order_repo, page=callback_data.page, category=category, cat_idx=cat_idx
+    )
 
 
 @router.callback_query(AdminOrdersPageCB.filter())
