@@ -304,6 +304,32 @@ async def on_check_membership(
         )
 
 
+@router.message(Command("admin"))
+async def cmd_admin(
+    message: Message,
+    state: FSMContext,
+    settings: Settings,
+    lang: str,
+) -> None:
+    await state.clear()
+    if not message.from_user:
+        return
+
+    if message.from_user.id in settings.admin_ids:
+        # Admin - show admin panel
+        from app.bot.keyboards.admin import admin_main_menu_keyboard
+        await message.answer(
+            t(lang, "admin_welcome"),
+            reply_markup=admin_main_menu_keyboard(lang),
+        )
+    else:
+        # Not admin - show access denied
+        await message.answer(
+            t(lang, "admin_access_denied"),
+            reply_markup=customer_main_menu_keyboard(lang),
+        )
+
+
 @router.callback_query(NavCB.filter())
 async def on_navigation(
     callback: CallbackQuery,
