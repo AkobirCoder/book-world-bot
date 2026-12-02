@@ -268,66 +268,66 @@ async def on_admin_order_receipt(
 
 @router.callback_query(AdminMenuCB.filter(F.action == "add_book"))
 async def on_admin_add_book_start(
-    callback: CallbackQuery, state: FSMContext
+    callback: CallbackQuery, state: FSMContext, lang: str
 ) -> None:
     await state.clear()
     await state.set_state(AdminAddBook.title)
     await callback.answer()
     if callback.message:
         await callback.message.answer(
-            "➕ <b>Yangi kitob yuklash</b>\n1/9. Kitob nomini kiriting:",
-            reply_markup=admin_cancel_reply_keyboard(),
+            f"{t(lang, 'admin_add_book_title')}\n1/9. {t(lang, 'admin_enter_book_title')}:",
+            reply_markup=admin_cancel_reply_keyboard(lang),
         )
 
 
 @router.message(AdminAddBook.title)
-async def on_book_title(message: Message, state: FSMContext) -> None:
-    if (message.text or "").strip() == "❌ Bekor qilish":
+async def on_book_title(message: Message, state: FSMContext, lang: str) -> None:
+    if (message.text or "").strip() == t(lang, "cancel_btn"):
         await state.clear()
-        await message.answer("Bekor qilindi.", reply_markup=ReplyKeyboardRemove())
+        await message.answer(t(lang, "admin_cancelled"), reply_markup=ReplyKeyboardRemove())
         return
     title = (message.text or "").strip()
     if len(title) < 2 or len(title) > 200:
-        await message.answer("Kitob nomi 2 dan 200 belgigacha bo‘lishi kerak.")
+        await message.answer(t(lang, "admin_invalid_title_length"))
         return
     await state.update_data(title=title)
     await state.set_state(AdminAddBook.description)
-    await message.answer("2/9. Kitob tavsifini kiriting:")
+    await message.answer(f"2/9. {t(lang, 'admin_enter_book_description')}:")
 
 
 @router.message(AdminAddBook.description)
-async def on_book_description(message: Message, state: FSMContext) -> None:
-    if (message.text or "").strip() == "❌ Bekor qilish":
+async def on_book_description(message: Message, state: FSMContext, lang: str) -> None:
+    if (message.text or "").strip() == t(lang, "cancel_btn"):
         await state.clear()
-        await message.answer("Bekor qilindi.", reply_markup=ReplyKeyboardRemove())
+        await message.answer(t(lang, "admin_cancelled"), reply_markup=ReplyKeyboardRemove())
         return
     desc = (message.text or "").strip()
     if len(desc) < 5 or len(desc) > 2000:
-        await message.answer("Tavsif 5 dan 2000 belgigacha bo‘lishi kerak.")
+        await message.answer(t(lang, "admin_invalid_description_length"))
         return
     await state.update_data(description=desc)
     await state.set_state(AdminAddBook.author)
-    await message.answer("3/9. Muallif ismini kiriting:")
+    await message.answer(f"3/9. {t(lang, 'admin_enter_author')}:")
 
 
 @router.message(AdminAddBook.author)
 async def on_book_author(
-    message: Message, state: FSMContext, book_repo: BookRepository
+    message: Message, state: FSMContext, book_repo: BookRepository, lang: str
 ) -> None:
-    if (message.text or "").strip() == "❌ Bekor qilish":
+    if (message.text or "").strip() == t(lang, "cancel_btn"):
         await state.clear()
-        await message.answer("Bekor qilindi.", reply_markup=ReplyKeyboardRemove())
+        await message.answer(t(lang, "admin_cancelled"), reply_markup=ReplyKeyboardRemove())
         return
     author = (message.text or "").strip()
     if len(author) < 2 or len(author) > 150:
-        await message.answer("Muallif nomi noto‘g‘ri.")
+        await message.answer(t(lang, "admin_invalid_author"))
         return
     await state.update_data(author=author)
     await state.set_state(AdminAddBook.category)
     categories = await book_repo.list_categories()
     await message.answer(
-        "4/9. Kategoriyani tanlang yoki yangi kategoriya nomini yozib yuboring:",
-        reply_markup=admin_book_categories_keyboard(categories),
+        f"4/9. {t(lang, 'admin_select_or_enter_category')}:",
+        reply_markup=admin_book_categories_keyboard(categories, lang),
     )
 
 
@@ -337,142 +337,143 @@ async def on_book_category_cb(
     callback_data: AdminBookCatCB,
     state: FSMContext,
     book_repo: BookRepository,
+    lang: str,
 ) -> None:
     categories = await book_repo.list_categories()
     if callback_data.cat_idx < 0 or callback_data.cat_idx >= len(categories):
-        await callback.answer("Kategoriya topilmadi.", show_alert=True)
+        await callback.answer(t(lang, "admin_category_not_found"), show_alert=True)
         return
     category = categories[callback_data.cat_idx]
     await state.update_data(category=category)
     await state.set_state(AdminAddBook.publisher)
-    await callback.answer(f"Tanlandi: {category}")
+    await callback.answer(f"{t(lang, 'admin_selected')}: {category}")
     if callback.message:
         await callback.message.answer(
-            f"Kategoriya: <b>{html.escape(category)}</b>\n5/9. Nashriyot nomini kiriting:",
-            reply_markup=admin_cancel_reply_keyboard(),
+            f"{t(lang, 'admin_category')}: <b>{html.escape(category)}</b>\n5/9. {t(lang, 'admin_enter_publisher')}:",
+            reply_markup=admin_cancel_reply_keyboard(lang),
         )
 
 
 @router.message(AdminAddBook.category)
-async def on_book_category_text(message: Message, state: FSMContext) -> None:
-    if (message.text or "").strip() == "❌ Bekor qilish":
+async def on_book_category_text(message: Message, state: FSMContext, lang: str) -> None:
+    if (message.text or "").strip() == t(lang, "cancel_btn"):
         await state.clear()
-        await message.answer("Bekor qilindi.", reply_markup=ReplyKeyboardRemove())
+        await message.answer(t(lang, "admin_cancelled"), reply_markup=ReplyKeyboardRemove())
         return
     category = (message.text or "").strip()
     if len(category) < 2 or len(category) > 80:
-        await message.answer("Kategoriya nomi 2 dan 80 belgigacha bo‘lishi kerak.")
+        await message.answer(t(lang, "admin_invalid_category_length"))
         return
     await state.update_data(category=category)
     await state.set_state(AdminAddBook.publisher)
-    await message.answer("5/9. Nashriyot nomini kiriting:")
+    await message.answer(f"5/9. {t(lang, 'admin_enter_publisher')}:")
 
 
 @router.message(AdminAddBook.publisher)
-async def on_book_publisher(message: Message, state: FSMContext) -> None:
-    if (message.text or "").strip() == "❌ Bekor qilish":
+async def on_book_publisher(message: Message, state: FSMContext, lang: str) -> None:
+    if (message.text or "").strip() == t(lang, "cancel_btn"):
         await state.clear()
-        await message.answer("Bekor qilindi.", reply_markup=ReplyKeyboardRemove())
+        await message.answer(t(lang, "admin_cancelled"), reply_markup=ReplyKeyboardRemove())
         return
     publisher = (message.text or "").strip()
     if len(publisher) < 2 or len(publisher) > 150:
-        await message.answer("Nashriyot nomi noto‘g‘ri.")
+        await message.answer(t(lang, "admin_invalid_publisher"))
         return
     await state.update_data(publisher=publisher)
     await state.set_state(AdminAddBook.publication_date)
-    await message.answer("6/9. Nashr sanasini kiriting (masalan: 2024 yoki 2024-05-10):")
+    await message.answer(f"6/9. {t(lang, 'admin_enter_publication_date')} (masalan: 2024 yoki 2024-05-10):")
 
 
 @router.message(AdminAddBook.publication_date)
-async def on_book_pub_date(message: Message, state: FSMContext) -> None:
-    if (message.text or "").strip() == "❌ Bekor qilish":
+async def on_book_pub_date(message: Message, state: FSMContext, lang: str) -> None:
+    if (message.text or "").strip() == t(lang, "cancel_btn"):
         await state.clear()
-        await message.answer("Bekor qilindi.", reply_markup=ReplyKeyboardRemove())
+        await message.answer(t(lang, "admin_cancelled"), reply_markup=ReplyKeyboardRemove())
         return
     pub_date = (message.text or "").strip()
     if not pub_date or len(pub_date) > 30 or not any(ch.isdigit() for ch in pub_date):
-        await message.answer("Nashr sanasi noto‘g‘ri. Masalan: 2024 yoki 2024-05-10")
+        await message.answer(t(lang, "admin_invalid_pub_date"))
         return
     await state.update_data(publication_date=pub_date)
     await state.set_state(AdminAddBook.price_uzs)
-    await message.answer("7/9. Kitob narxini so‘mda kiriting (faqat butun son, masalan: 75000):")
+    await message.answer(f"7/9. {t(lang, 'admin_enter_price_uzs')} (faqat butun son, masalan: 75000):")
 
 
 @router.message(AdminAddBook.price_uzs)
-async def on_book_price(message: Message, state: FSMContext) -> None:
-    if (message.text or "").strip() == "❌ Bekor qilish":
+async def on_book_price(message: Message, state: FSMContext, lang: str) -> None:
+    if (message.text or "").strip() == t(lang, "cancel_btn"):
         await state.clear()
-        await message.answer("Bekor qilindi.", reply_markup=ReplyKeyboardRemove())
+        await message.answer(t(lang, "admin_cancelled"), reply_markup=ReplyKeyboardRemove())
         return
     raw = (message.text or "").replace(" ", "").replace(",", "").strip()
     if not raw.isdigit() or int(raw) <= 0:
-        await message.answer("❌ Narx musbat butun son bo‘lishi kerak (masalan: 85000).")
+        await message.answer(t(lang, "admin_invalid_price"))
         return
     await state.update_data(price_uzs=int(raw))
     await state.set_state(AdminAddBook.stock)
-    await message.answer("8/9. Ombordagi nusxalar sonini kiriting (masalan: 25):")
+    await message.answer(f"8/9. {t(lang, 'admin_enter_stock')} (masalan: 25):")
 
 
 @router.message(AdminAddBook.stock)
-async def on_book_stock(message: Message, state: FSMContext) -> None:
-    if (message.text or "").strip() == "❌ Bekor qilish":
+async def on_book_stock(message: Message, state: FSMContext, lang: str) -> None:
+    if (message.text or "").strip() == t(lang, "cancel_btn"):
         await state.clear()
-        await message.answer("Bekor qilindi.", reply_markup=ReplyKeyboardRemove())
+        await message.answer(t(lang, "admin_cancelled"), reply_markup=ReplyKeyboardRemove())
         return
     raw = (message.text or "").strip()
     if not raw.isdigit() or int(raw) < 0:
-        await message.answer("❌ Nusxalar soni 0 yoki musbat butun son bo‘lishi kerak.")
+        await message.answer(t(lang, "admin_invalid_stock"))
         return
     await state.update_data(stock=int(raw), telegram_file_ids=[])
     await state.set_state(AdminAddBook.photos)
     await message.answer(
-        "9/9. Kitob rasmlarini (1 yoki bir nechta) yuboring.\n"
-        "Barcha rasmlarni yuborib bo‘lgach, «✅ Rasmlarni yakunlash» tugmasini bosing:",
-        reply_markup=admin_book_photos_reply_keyboard(),
+        f"9/9. {t(lang, 'admin_send_photos')}.\n"
+        f"{t(lang, 'admin_all_photos_sent')}, «{t(lang, 'admin_finish_photos')}» tugmasini bosing:",
+        reply_markup=admin_book_photos_reply_keyboard(lang),
     )
 
 
 @router.message(AdminAddBook.photos)
-async def on_book_photos(message: Message, state: FSMContext) -> None:
+async def on_book_photos(message: Message, state: FSMContext, lang: str) -> None:
     text = (message.text or "").strip()
-    if text == "❌ Bekor qilish":
+    if text == t(lang, "cancel_btn"):
         await state.clear()
-        await message.answer("Bekor qilindi.", reply_markup=ReplyKeyboardRemove())
+        await message.answer(t(lang, "admin_cancelled"), reply_markup=ReplyKeyboardRemove())
         return
 
     data = await state.get_data()
     file_ids: list[str] = list(data.get("telegram_file_ids") or [])
 
-    if text == "✅ Rasmlarni yakunlash":
+    if text == t(lang, "admin_finish_photos"):
         if not file_ids:
-            await message.answer("Kamida 1 ta rasm yuborishingiz kerak.")
+            await message.answer(t(lang, "admin_at_least_one_photo"))
             return
         await state.set_state(AdminAddBook.confirm)
         preview = (
-            "📘 <b>Kitob ma’lumotlarini tasdiqlang:</b>\n\n"
-            f"Nomi: <b>{html.escape(data['title'])}</b>\n"
-            f"Muallif: {html.escape(data['author'])}\n"
-            f"Kategoriya: {html.escape(data['category'])}\n"
-            f"Nashriyot: {html.escape(data['publisher'])}\n"
-            f"Nashr sanasi: {html.escape(data['publication_date'])}\n"
-            f"Narxi: {format_uzs(data['price_uzs'])} so‘m\n"
-            f"Omborda: {data['stock']} ta\n"
-            f"Rasmlar soni: {len(file_ids)} ta\n\n"
-            f"Tavsif:\n{html.escape(data['description'])}"
+            f"📘 <b>{t(lang, 'admin_confirm_book_info')}:</b>\n\n"
+            f"{t(lang, 'admin_title')}: <b>{html.escape(data['title'])}</b>\n"
+            f"{t(lang, 'admin_author')}: {html.escape(data['author'])}\n"
+            f"{t(lang, 'admin_category')}: {html.escape(data['category'])}\n"
+            f"{t(lang, 'admin_publisher')}: {html.escape(data['publisher'])}\n"
+            f"{t(lang, 'admin_publication_date')}: {html.escape(data['publication_date'])}\n"
+            f"{t(lang, 'admin_price')}: {format_uzs(data['price_uzs'])} so'm\n"
+            f"{t(lang, 'admin_stock')}: {data['stock']} ta\n"
+            f"{t(lang, 'admin_photos_count')}: {len(file_ids)} ta\n\n"
+            f"{t(lang, 'admin_description')}:\n{html.escape(data['description'])}"
         )
-        await message.answer("Tekshirish uchun:", reply_markup=ReplyKeyboardRemove())
-        await message.answer(preview, reply_markup=admin_book_confirm_keyboard())
+        await message.answer(t(lang, "admin_for_review"), reply_markup=ReplyKeyboardRemove())
+        await message.answer(preview, reply_markup=admin_book_confirm_keyboard(lang))
         return
 
     if message.photo:
         file_ids.append(message.photo[-1].file_id)
         await state.update_data(telegram_file_ids=file_ids)
         await message.answer(
-            f"✅ Rasm qabul qilindi (jami: {len(file_ids)} ta). Yana rasm yuboring yoki «✅ Rasmlarni yakunlash»ni bosing."
+            f"✅ {t(lang, 'admin_photo_accepted')} (jami: {len(file_ids)} ta). {t(lang, 'admin_send_more_or_finish')}."
         )
         return
 
-    await message.answer("Iltimos, rasm yuboring yoki «✅ Rasmlarni yakunlash» tugmasini bosing.")
+    await message.answer(f"{t(lang, 'admin_send_photo_or_finish')}.")
 
 
 @router.callback_query(AdminAddBook.confirm, AdminBookConfirmCB.filter())
@@ -481,35 +482,36 @@ async def on_book_confirm(
     callback_data: AdminBookConfirmCB,
     state: FSMContext,
     book_repo: BookRepository,
+    lang: str,
 ) -> None:
     if callback_data.action == "cancel":
         await state.clear()
-        await callback.answer("Bekor qilindi.")
+        await callback.answer(t(lang, "admin_cancelled"))
         if callback.message:
-            await callback.message.edit_text("❌ Kitob yuklash bekor qilindi.", reply_markup=admin_back_keyboard())
+            await callback.message.edit_text(t(lang, "admin_book_upload_cancelled"), reply_markup=admin_back_keyboard(lang))
         return
 
     if callback_data.action == "restart":
         await state.clear()
         await state.set_state(AdminAddBook.title)
-        await callback.answer("Qaytadan boshlandi.")
+        await callback.answer(t(lang, "admin_restarted"))
         if callback.message:
             await callback.message.answer(
-                "🔄 Qaytadan kiritish.\n1/9. Kitob nomini kiriting:",
-                reply_markup=admin_cancel_reply_keyboard(),
+                f"🔄 {t(lang, 'admin_restart_input')}\n1/9. {t(lang, 'admin_enter_book_title')}:",
+                reply_markup=admin_cancel_reply_keyboard(lang),
             )
         return
 
     data = await state.get_data()
     created = await book_repo.create_book(data)
     await state.clear()
-    await callback.answer("Kitob saqlandi!")
+    await callback.answer(t(lang, "admin_book_saved"))
     if callback.message:
         await callback.message.edit_text(
-            f"✅ Kitob muvaffaqiyatli bazaga qo‘shildi!\n"
-            f"🆔 Yagona kitob ID: <code>{html.escape(created['book_id'])}</code>\n"
-            f"📘 Nomi: <b>{html.escape(created['title'])}</b>",
-            reply_markup=admin_back_keyboard(),
+            f"✅ {t(lang, 'admin_book_added_success')}!\n"
+            f"🆔 {t(lang, 'admin_unique_book_id')}: <code>{html.escape(created['book_id'])}</code>\n"
+            f"📘 {t(lang, 'admin_title')}: <b>{html.escape(created['title'])}</b>",
+            reply_markup=admin_back_keyboard(lang),
         )
 
 
@@ -521,33 +523,34 @@ async def on_admin_stats(
     callback: CallbackQuery,
     book_repo: BookRepository,
     order_repo: OrderRepository,
+    lang: str,
 ) -> None:
     inv = await book_repo.get_inventory_stats()
     ord_stats = await order_repo.get_order_stats()
     text = (
-        "📊 <b>Do‘kon statistikasi</b>\n\n"
-        f"📚 Jami kitob nomlari: <b>{inv['total_books']}</b> ta\n"
-        f"📦 Ombordagi jami nusxalar: <b>{inv['total_stock']}</b> ta\n"
-        f"🧾 Jami buyurtmalar: <b>{ord_stats['total_orders']}</b> ta\n"
-        f"✅ Tasdiqlangan to‘lovlar: <b>{ord_stats['paid_count']}</b> ta\n"
-        f"💰 Jami tasdiqlangan sotuv summasi: <b>{format_uzs(ord_stats['total_revenue'])} so‘m</b>"
+        f"📊 <b>{t(lang, 'admin_store_statistics')}</b>\n\n"
+        f"📚 {t(lang, 'admin_total_book_titles')}: <b>{inv['total_books']}</b> ta\n"
+        f"📦 {t(lang, 'admin_total_stock_copies')}: <b>{inv['total_stock']}</b> ta\n"
+        f"🧾 {t(lang, 'admin_total_orders')}: <b>{ord_stats['total_orders']}</b> ta\n"
+        f"✅ {t(lang, 'admin_confirmed_payments')}: <b>{ord_stats['paid_count']}</b> ta\n"
+        f"💰 {t(lang, 'admin_total_confirmed_sales')}: <b>{format_uzs(ord_stats['total_revenue'])} so'm</b>"
     )
     await callback.answer()
     if callback.message:
-        await callback.message.edit_text(text, reply_markup=admin_back_keyboard())
+        await callback.message.edit_text(text, reply_markup=admin_back_keyboard(lang))
 
 
 # --- Search ---
 
 
 @router.callback_query(AdminMenuCB.filter(F.action == "search"))
-async def on_admin_search_menu(callback: CallbackQuery, state: FSMContext) -> None:
+async def on_admin_search_menu(callback: CallbackQuery, state: FSMContext, lang: str) -> None:
     await state.clear()
     await callback.answer()
     if callback.message:
         await callback.message.edit_text(
-            "🔎 <b>Qidirish</b>\nQaysi bo‘limdan qidirmoqchisiz?",
-            reply_markup=admin_search_type_keyboard(),
+            f"🔎 <b>{t(lang, 'admin_search')}</b>\n{t(lang, 'admin_which_section_to_search')}:",
+            reply_markup=admin_search_type_keyboard(lang),
         )
 
 
@@ -556,17 +559,18 @@ async def on_admin_search_type(
     callback: CallbackQuery,
     callback_data: AdminSearchTypeCB,
     state: FSMContext,
+    lang: str,
 ) -> None:
     await state.set_state(AdminSearch.waiting_for_query)
     await state.update_data(search_target=callback_data.target)
     await callback.answer()
     prompt = (
-        "Kitob ID, nomi yoki muallifini kiriting:"
+        t(lang, "admin_enter_book_id_title_author")
         if callback_data.target == "books"
-        else "Buyurtma ID (masalan: ORD-...) yoki Telegram user ID kiriting:"
+        else t(lang, "admin_enter_order_id_or_user_id")
     )
     if callback.message:
-        await callback.message.answer(prompt, reply_markup=admin_cancel_reply_keyboard())
+        await callback.message.answer(prompt, reply_markup=admin_cancel_reply_keyboard(lang))
 
 
 @router.message(AdminSearch.waiting_for_query)
@@ -575,11 +579,12 @@ async def on_admin_search_query(
     state: FSMContext,
     book_repo: BookRepository,
     order_repo: OrderRepository,
+    lang: str,
 ) -> None:
     query = (message.text or "").strip()
-    if query == "❌ Bekor qilish":
+    if query == t(lang, "cancel_btn"):
         await state.clear()
-        await message.answer("Bekor qilindi.", reply_markup=ReplyKeyboardRemove())
+        await message.answer(t(lang, "admin_cancelled"), reply_markup=ReplyKeyboardRemove())
         return
 
     data = await state.get_data()
@@ -590,15 +595,15 @@ async def on_admin_search_query(
         books = await book_repo.search(query)
         if not books:
             await message.answer(
-                "Hech qanday kitob topilmadi.",
+                t(lang, "admin_no_books_found"),
                 reply_markup=ReplyKeyboardRemove(),
             )
             return
-        lines = ["🔎 <b>Kitoblar bo‘yicha natijalar:</b>\n"]
+        lines = [f"🔎 <b>{t(lang, 'admin_book_search_results')}:</b>\n"]
         for b in books:
             lines.append(
                 f"• <code>{html.escape(b['book_id'])}</code> — <b>{html.escape(b['title'])}</b> "
-                f"({html.escape(b['author'])}) | {format_uzs(b['price_uzs'])} so‘m | Ombor: {b['stock']}"
+                f"({html.escape(b['author'])}) | {format_uzs(b['price_uzs'])} so'm | {t(lang, 'admin_stock')}: {b['stock']}"
             )
         await message.answer("\n".join(lines), reply_markup=ReplyKeyboardRemove())
         return
@@ -606,15 +611,15 @@ async def on_admin_search_query(
     orders = await order_repo.search(query)
     if not orders:
         await message.answer(
-            "Hech qanday buyurtma topilmadi.",
+            t(lang, "admin_no_orders_found"),
             reply_markup=ReplyKeyboardRemove(),
         )
         return
-    await message.answer("🔎 <b>Buyurtmalar bo‘yicha natijalar:</b>", reply_markup=ReplyKeyboardRemove())
+    await message.answer(f"🔎 <b>{t(lang, 'admin_order_search_results')}:</b>", reply_markup=ReplyKeyboardRemove())
     for order in orders[:5]:
         await message.answer(
-            _format_order_card(order),
-            reply_markup=admin_order_detail_keyboard(order, page=0),
+            _format_order_card(order, lang),
+            reply_markup=admin_order_detail_keyboard(order, page=0, lang=lang),
         )
 
 
@@ -623,34 +628,34 @@ async def on_admin_search_query(
 
 @router.callback_query(AdminMenuCB.filter(F.action == "broadcast"))
 async def on_admin_broadcast_start(
-    callback: CallbackQuery, state: FSMContext
+    callback: CallbackQuery, state: FSMContext, lang: str
 ) -> None:
     await state.clear()
     await state.set_state(AdminBroadcast.text)
     await callback.answer()
     if callback.message:
         await callback.message.answer(
-            "📢 <b>E’lon yuklash</b>\nFoydalanuvchilarga yuboriladigan e’lon matnini kiriting:",
-            reply_markup=admin_cancel_reply_keyboard(),
+            f"📢 <b>{t(lang, 'admin_upload_announcement')}</b>\n{t(lang, 'admin_enter_announcement_text')}:",
+            reply_markup=admin_cancel_reply_keyboard(lang),
         )
 
 
 @router.message(AdminBroadcast.text)
-async def on_broadcast_text(message: Message, state: FSMContext) -> None:
+async def on_broadcast_text(message: Message, state: FSMContext, lang: str) -> None:
     text = (message.text or "").strip()
-    if text == "❌ Bekor qilish":
+    if text == t(lang, "cancel_btn"):
         await state.clear()
-        await message.answer("Bekor qilindi.", reply_markup=ReplyKeyboardRemove())
+        await message.answer(t(lang, "admin_cancelled"), reply_markup=ReplyKeyboardRemove())
         return
     if len(text) < 3 or len(text) > 3500:
-        await message.answer("Matn 3 dan 3500 belgigacha bo‘lishi kerak.")
+        await message.answer(t(lang, "admin_invalid_announcement_length"))
         return
     await state.update_data(broadcast_text=text, broadcast_photo=None)
     await state.set_state(AdminBroadcast.photo)
-    await message.answer("Matn qabul qilindi.", reply_markup=ReplyKeyboardRemove())
+    await message.answer(t(lang, "admin_text_accepted"), reply_markup=ReplyKeyboardRemove())
     await message.answer(
-        "Ixtiyoriy rasm yuboring yoki «⏭ Rasmsiz davom etish» tugmasini bosing:",
-        reply_markup=admin_broadcast_photo_keyboard(),
+        f"{t(lang, 'admin_send_optional_photo')} «{t(lang, 'admin_skip_photo')}» tugmasini bosing:",
+        reply_markup=admin_broadcast_photo_keyboard(lang),
     )
 
 
@@ -659,12 +664,13 @@ async def on_broadcast_photo_cb(
     callback: CallbackQuery,
     callback_data: AdminBroadcastCB,
     state: FSMContext,
+    lang: str,
 ) -> None:
     if callback_data.action == "cancel":
         await state.clear()
-        await callback.answer("Bekor qilindi.")
+        await callback.answer(t(lang, "admin_cancelled"))
         if callback.message:
-            await callback.message.edit_text("E’lon bekor qilindi.", reply_markup=admin_back_keyboard())
+            await callback.message.edit_text(t(lang, "admin_announcement_cancelled"), reply_markup=admin_back_keyboard(lang))
         return
 
     data = await state.get_data()
@@ -672,13 +678,13 @@ async def on_broadcast_photo_cb(
     await callback.answer()
     if callback.message:
         await callback.message.edit_text(
-            f"📢 <b>E’lon ko‘rinishi (rasmsiz):</b>\n\n{html.escape(data['broadcast_text'])}",
-            reply_markup=admin_broadcast_confirm_keyboard(),
+            f"📢 <b>{t(lang, 'admin_announcement_preview_no_photo')}:</b>\n\n{html.escape(data['broadcast_text'])}",
+            reply_markup=admin_broadcast_confirm_keyboard(lang),
         )
 
 
 @router.message(AdminBroadcast.photo, F.photo)
-async def on_broadcast_photo_msg(message: Message, state: FSMContext) -> None:
+async def on_broadcast_photo_msg(message: Message, state: FSMContext, lang: str) -> None:
     assert message.photo
     file_id = message.photo[-1].file_id
     await state.update_data(broadcast_photo=file_id)
@@ -686,8 +692,8 @@ async def on_broadcast_photo_msg(message: Message, state: FSMContext) -> None:
     data = await state.get_data()
     await message.answer_photo(
         photo=file_id,
-        caption=f"📢 <b>E’lon ko‘rinishi:</b>\n\n{html.escape(data['broadcast_text'])}",
-        reply_markup=admin_broadcast_confirm_keyboard(),
+        caption=f"📢 <b>{t(lang, 'admin_announcement_preview')}:</b>\n\n{html.escape(data['broadcast_text'])}",
+        reply_markup=admin_broadcast_confirm_keyboard(lang),
     )
 
 
@@ -698,17 +704,18 @@ async def on_broadcast_confirm(
     state: FSMContext,
     bot: Bot,
     user_repo: UserRepository,
+    lang: str,
 ) -> None:
     if callback_data.action == "cancel":
         await state.clear()
-        await callback.answer("Bekor qilindi.")
+        await callback.answer(t(lang, "admin_cancelled"))
         if callback.message:
-            await callback.message.answer("E’lon bekor qilindi.", reply_markup=admin_back_keyboard())
+            await callback.message.answer(t(lang, "admin_announcement_cancelled"), reply_markup=admin_back_keyboard(lang))
         return
 
     data = await state.get_data()
     await state.clear()
-    await callback.answer("E’lon yuborilmoqda...")
+    await callback.answer(t(lang, "admin_sending_announcement"))
 
     user_ids = await user_repo.list_all_user_ids()
     report = await broadcast_announcement(
@@ -719,11 +726,11 @@ async def on_broadcast_confirm(
     )
     if callback.message:
         await callback.message.answer(
-            f"✅ E’lon yakunlandi.\n"
-            f"Jami auditoriya: {report.total}\n"
-            f"Yuborildi: {report.sent}\n"
-            f"Yetib bormadi: {report.failed}",
-            reply_markup=admin_back_keyboard(),
+            f"✅ {t(lang, 'admin_announcement_completed')}.\n"
+            f"{t(lang, 'admin_total_audience')}: {report.total}\n"
+            f"{t(lang, 'admin_sent')}: {report.sent}\n"
+            f"{t(lang, 'admin_failed')}: {report.failed}",
+            reply_markup=admin_back_keyboard(lang),
         )
 
 
@@ -732,19 +739,19 @@ async def on_broadcast_confirm(
 
 @router.callback_query(AdminMenuCB.filter(F.action == "courier"))
 async def on_admin_courier(
-    callback: CallbackQuery, order_repo: OrderRepository
+    callback: CallbackQuery, order_repo: OrderRepository, lang: str
 ) -> None:
     orders = await order_repo.list_for_courier(limit=15)
     await callback.answer()
     if not orders:
         if callback.message:
             await callback.message.edit_text(
-                "🚚 Hozircha kuryerga topshirish uchun tayyor buyurtmalar yo‘q.",
-                reply_markup=admin_back_keyboard(),
+                t(lang, "admin_no_orders_for_courier"),
+                reply_markup=admin_back_keyboard(lang),
             )
         return
 
-    blocks = ["🚚 <b>Kuryer uchun yetkazib berish ma’lumotlari:</b>\n"]
+    blocks = [f"🚚 <b>{t(lang, 'admin_courier_delivery_info')}:</b>\n"]
     for o in orders:
         book = o.get("book_snapshot") or {}
         blocks.append(
@@ -752,11 +759,11 @@ async def on_admin_courier(
             f"📘 {html.escape(book.get('title', ''))} ({format_uzs(o.get('amount_uzs', 0))} so‘m)\n"
             f"👤 {html.escape(o.get('customer_name', ''))} | 📞 {html.escape(o.get('phone', ''))}\n"
             f"📍 {html.escape(o.get('address', ''))}\n"
-            f"💬 Izoh: {html.escape(o.get('note') or '-')}\n"
+            f"💬 {t(lang, 'admin_note')}: {html.escape(o.get('note') or '-')}\n"
             "--------------------"
         )
     if callback.message:
         await callback.message.edit_text(
             "\n".join(blocks)[:4000],
-            reply_markup=admin_back_keyboard(),
+            reply_markup=admin_back_keyboard(lang),
         )
