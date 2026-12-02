@@ -382,6 +382,16 @@ TEXTS: dict[str, dict[str, str]] = {
             "• Tap «📚 Catalog» to browse books."
         ),
     },
+    "admin_welcome": {
+        "uz": "👑 <b>Admin paneliga xush kelibsiz!</b>\n\nQuyidagi bo‘limlardan birini tanlang:",
+        "ru": "👑 <b>Добро пожаловать в админ-панель!</b>\n\nВыберите один из разделов ниже:",
+        "en": "👑 <b>Welcome to the admin panel!</b>\n\nPlease choose an option below:",
+    },
+    "admin_access_denied": {
+        "uz": "❌ Sizda admin paneliga kirish huquqi yo‘q.",
+        "ru": "❌ У вас нет прав доступа к админ-панели.",
+        "en": "❌ You don't have permission to access the admin panel.",
+    },
 }
 
 
