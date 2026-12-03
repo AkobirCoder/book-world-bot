@@ -612,6 +612,356 @@ TEXTS: dict[str, dict[str, str]] = {
         "ru": "Статус обновлен",
         "en": "Status updated",
     },
+    "admin_add_book_title": {
+        "uz": "➕ <b>Yangi kitob yuklash</b>",
+        "ru": "➕ <b>Загрузить новую книгу</b>",
+        "en": "➕ <b>Upload new book</b>",
+    },
+    "admin_enter_book_title": {
+        "uz": "Kitob nomini kiriting",
+        "ru": "Введите название книги",
+        "en": "Enter book title",
+    },
+    "admin_invalid_title_length": {
+        "uz": "Kitob nomi 2 dan 200 belgigacha bo'lishi kerak.",
+        "ru": "Название книги должно быть от 2 до 200 символов.",
+        "en": "Book title must be 2 to 200 characters.",
+    },
+    "admin_enter_book_description": {
+        "uz": "Kitob tavsifini kiriting",
+        "ru": "Введите описание книги",
+        "en": "Enter book description",
+    },
+    "admin_invalid_description_length": {
+        "uz": "Tavsif 5 dan 2000 belgigacha bo'lishi kerak.",
+        "ru": "Описание должно быть от 5 до 2000 символов.",
+        "en": "Description must be 5 to 2000 characters.",
+    },
+    "admin_enter_author": {
+        "uz": "Muallif ismini kiriting",
+        "ru": "Введите имя автора",
+        "en": "Enter author name",
+    },
+    "admin_invalid_author": {
+        "uz": "Muallif nomi noto'g'ri.",
+        "ru": "Неверное имя автора.",
+        "en": "Invalid author name.",
+    },
+    "admin_select_or_enter_category": {
+        "uz": "Kategoriyani tanlang yoki yangi kategoriya nomini yozib yuboring",
+        "ru": "Выберите категорию или введите название новой категории",
+        "en": "Select category or enter new category name",
+    },
+    "admin_category_not_found": {
+        "uz": "Kategoriya topilmadi.",
+        "ru": "Категория не найдена.",
+        "en": "Category not found.",
+    },
+    "admin_selected": {
+        "uz": "Tanlandi",
+        "ru": "Выбрано",
+        "en": "Selected",
+    },
+    "admin_enter_publisher": {
+        "uz": "Nashriyot nomini kiriting",
+        "ru": "Введите название издательства",
+        "en": "Enter publisher name",
+    },
+    "admin_invalid_publisher": {
+        "uz": "Nashriyot nomi noto'g'ri.",
+        "ru": "Неверное название издательства.",
+        "en": "Invalid publisher name.",
+    },
+    "admin_enter_publication_date": {
+        "uz": "Nashr sanasini kiriting",
+        "ru": "Введите дату издания",
+        "en": "Enter publication date",
+    },
+    "admin_invalid_pub_date": {
+        "uz": "Nashr sanasi noto'g'ri. Masalan: 2024 yoki 2024-05-10",
+        "ru": "Неверная дата издания. Например: 2024 или 2024-05-10",
+        "en": "Invalid publication date. Example: 2024 or 2024-05-10",
+    },
+    "admin_enter_price_uzs": {
+        "uz": "Kitob narxini so'mda kiriting",
+        "ru": "Введите цену книги в сумах",
+        "en": "Enter book price in UZS",
+    },
+    "admin_invalid_price": {
+        "uz": "Narx musbat butun son bo'lishi kerak (masalan: 85000).",
+        "ru": "Цена должна быть положительным целым числом (например: 85000).",
+        "en": "Price must be a positive integer (e.g.: 85000).",
+    },
+    "admin_enter_stock": {
+        "uz": "Ombordagi nusxalar sonini kiriting",
+        "ru": "Введите количество экземпляров на складе",
+        "en": "Enter stock quantity",
+    },
+    "admin_invalid_stock": {
+        "uz": "Nusxalar soni 0 yoki musbat butun son bo'lishi kerak.",
+        "ru": "Количество экземпляров должно быть 0 или положительным целым числом.",
+        "en": "Stock must be 0 or a positive integer.",
+    },
+    "admin_send_photos": {
+        "uz": "Kitob rasmlarini (1 yoki bir nechta) yuboring",
+        "ru": "Отправьте фото книги (1 или несколько)",
+        "en": "Send book photos (1 or multiple)",
+    },
+    "admin_all_photos_sent": {
+        "uz": "Barcha rasmlarni yuborib bo'lgach",
+        "ru": "После отправки всех фото",
+        "en": "After sending all photos",
+    },
+    "admin_finish_photos": {
+        "uz": "✅ Rasmlarni yakunlash",
+        "ru": "✅ Завершить фото",
+        "en": "✅ Finish photos",
+    },
+    "admin_at_least_one_photo": {
+        "uz": "Kamida 1 ta rasm yuborishingiz kerak.",
+        "ru": "Необходимо отправить минимум 1 фото.",
+        "en": "You must send at least 1 photo.",
+    },
+    "admin_confirm_book_info": {
+        "uz": "Kitob ma'lumotlarini tasdiqlang",
+        "ru": "Подтвердите информацию о книге",
+        "en": "Confirm book information",
+    },
+    "admin_for_review": {
+        "uz": "Tekshirish uchun:",
+        "ru": "Для проверки:",
+        "en": "For review:",
+    },
+    "admin_description": {
+        "uz": "Tavsif",
+        "ru": "Описание",
+        "en": "Description",
+    },
+    "admin_publisher": {
+        "uz": "Nashriyot",
+        "ru": "Издательство",
+        "en": "Publisher",
+    },
+    "admin_publication_date": {
+        "uz": "Nashr sanasi",
+        "ru": "Дата издания",
+        "en": "Publication date",
+    },
+    "admin_stock": {
+        "uz": "Omborda",
+        "ru": "На складе",
+        "en": "In stock",
+    },
+    "admin_photos_count": {
+        "uz": "Rasmlar soni",
+        "ru": "Количество фото",
+        "en": "Photos count",
+    },
+    "admin_photo_accepted": {
+        "uz": "Rasm qabul qilindi",
+        "ru": "Фото принято",
+        "en": "Photo accepted",
+    },
+    "admin_send_more_or_finish": {
+        "uz": "Yana rasm yuboring yoki 'Rasmlarni yakunlash'ni bosing",
+        "ru": "Отправьте еще фото или нажмите 'Завершить фото'",
+        "en": "Send more photos or press 'Finish photos'",
+    },
+    "admin_send_photo_or_finish": {
+        "uz": "Iltimos, rasm yuboring yoki 'Rasmlarni yakunlash' tugmasini bosing.",
+        "ru": "Пожалуйста, отправьте фото или нажмите кнопку 'Завершить фото'.",
+        "en": "Please send a photo or press the 'Finish photos' button.",
+    },
+    "admin_book_saved": {
+        "uz": "Kitob saqlandi!",
+        "ru": "Книга сохранена!",
+        "en": "Book saved!",
+    },
+    "admin_cancelled": {
+        "uz": "Bekor qilindi.",
+        "ru": "Отменено.",
+        "en": "Cancelled.",
+    },
+    "admin_book_upload_cancelled": {
+        "uz": "❌ Kitob yuklash bekor qilindi.",
+        "ru": "❌ Загрузка книги отменена.",
+        "en": "❌ Book upload cancelled.",
+    },
+    "admin_restarted": {
+        "uz": "Qaytadan boshlandi.",
+        "ru": "Начато заново.",
+        "en": "Restarted.",
+    },
+    "admin_restart_input": {
+        "uz": "Qaytadan kiritish.",
+        "ru": "Ввод заново.",
+        "en": "Restart input.",
+    },
+    "admin_book_added_success": {
+        "uz": "Kitob muvaffaqiyatli bazaga qo'shildi",
+        "ru": "Книга успешно добавлена в базу",
+        "en": "Book successfully added to database",
+    },
+    "admin_unique_book_id": {
+        "uz": "Yagona kitob ID",
+        "ru": "Уникальный ID книги",
+        "en": "Unique book ID",
+    },
+    "admin_store_statistics": {
+        "uz": "Do'kon statistikasi",
+        "ru": "Статистика магазина",
+        "en": "Store statistics",
+    },
+    "admin_total_book_titles": {
+        "uz": "Jami kitob nomlari",
+        "ru": "Всего названий книг",
+        "en": "Total book titles",
+    },
+    "admin_total_stock_copies": {
+        "uz": "Ombordagi jami nusxalar",
+        "ru": "Всего экземпляров на складе",
+        "en": "Total stock copies",
+    },
+    "admin_total_orders": {
+        "uz": "Jami buyurtmalar",
+        "ru": "Всего заказов",
+        "en": "Total orders",
+    },
+    "admin_confirmed_payments": {
+        "uz": "Tasdiqlangan to'lovlar",
+        "ru": "Подтвержденные платежи",
+        "en": "Confirmed payments",
+    },
+    "admin_total_confirmed_sales": {
+        "uz": "Jami tasdiqlangan sotuv summasi",
+        "ru": "Общая сумма подтвержденных продаж",
+        "en": "Total confirmed sales amount",
+    },
+    "admin_search": {
+        "uz": "Qidirish",
+        "ru": "Поиск",
+        "en": "Search",
+    },
+    "admin_which_section_to_search": {
+        "uz": "Qaysi bo'limdan qidirmoqchisiz?",
+        "ru": "В каком разделе искать?",
+        "en": "Which section to search?",
+    },
+    "admin_enter_book_id_title_author": {
+        "uz": "Kitob ID, nomi yoki muallifini kiriting:",
+        "ru": "Введите ID книги, название или автора:",
+        "en": "Enter book ID, title or author:",
+    },
+    "admin_enter_order_id_or_user_id": {
+        "uz": "Buyurtma ID (masalan: ORD-...) yoki Telegram user ID kiriting:",
+        "ru": "Введите ID заказа (например: ORD-...) или Telegram user ID:",
+        "en": "Enter order ID (e.g.: ORD-...) or Telegram user ID:",
+    },
+    "admin_book_search_results": {
+        "uz": "Kitoblar bo'yicha natijalar",
+        "ru": "Результаты по книгам",
+        "en": "Book search results",
+    },
+    "admin_order_search_results": {
+        "uz": "Buyurtmalar bo'yicha natijalar",
+        "ru": "Результаты по заказам",
+        "en": "Order search results",
+    },
+    "admin_no_books_found": {
+        "uz": "Hech qanday kitob topilmadi.",
+        "ru": "Ни одна книга не найдена.",
+        "en": "No books found.",
+    },
+    "admin_no_orders_found": {
+        "uz": "Hech qanday buyurtma topilmadi.",
+        "ru": "Ни один заказ не найден.",
+        "en": "No orders found.",
+    },
+    "admin_upload_announcement": {
+        "uz": "E'lon yuklash",
+        "ru": "Загрузить объявление",
+        "en": "Upload announcement",
+    },
+    "admin_enter_announcement_text": {
+        "uz": "Foydalanuvchilarga yuboriladigan e'lon matnini kiriting:",
+        "ru": "Введите текст объявления для отправки пользователям:",
+        "en": "Enter announcement text to send to users:",
+    },
+    "admin_invalid_announcement_length": {
+        "uz": "Matn 3 dan 3500 belgigacha bo'lishi kerak.",
+        "ru": "Текст должен быть от 3 до 3500 символов.",
+        "en": "Text must be 3 to 3500 characters.",
+    },
+    "admin_text_accepted": {
+        "uz": "Matn qabul qilindi.",
+        "ru": "Текст принят.",
+        "en": "Text accepted.",
+    },
+    "admin_send_optional_photo": {
+        "uz": "Ixtiyoriy rasm yuboring yoki",
+        "ru": "Отправьте необязательное фото или",
+        "en": "Send optional photo or",
+    },
+    "admin_skip_photo": {
+        "uz": "⏭ Rasmsiz davom etish",
+        "ru": "⏭ Продолжить без фото",
+        "en": "⏭ Continue without photo",
+    },
+    "admin_announcement_preview_no_photo": {
+        "uz": "E'lon ko'rinishi (rasmsiz)",
+        "ru": "Вид объявления (без фото)",
+        "en": "Announcement preview (no photo)",
+    },
+    "admin_announcement_preview": {
+        "uz": "E'lon ko'rinishi",
+        "ru": "Вид объявления",
+        "en": "Announcement preview",
+    },
+    "admin_announcement_cancelled": {
+        "uz": "E'lon bekor qilindi.",
+        "ru": "Объявление отменено.",
+        "en": "Announcement cancelled.",
+    },
+    "admin_sending_announcement": {
+        "uz": "E'lon yuborilmoqda...",
+        "ru": "Объявление отправляется...",
+        "en": "Sending announcement...",
+    },
+    "admin_announcement_completed": {
+        "uz": "E'lon yakunlandi",
+        "ru": "Объявление завершено",
+        "en": "Announcement completed",
+    },
+    "admin_total_audience": {
+        "uz": "Jami auditoriya",
+        "ru": "Всего аудитория",
+        "en": "Total audience",
+    },
+    "admin_sent": {
+        "uz": "Yuborildi",
+        "ru": "Отправлено",
+        "en": "Sent",
+    },
+    "admin_failed": {
+        "uz": "Yetib bormadi",
+        "ru": "Не доставлено",
+        "en": "Failed",
+    },
+    "admin_courier_delivery_info": {
+        "uz": "Kuryer uchun yetkazib berish ma'lumotlari",
+        "ru": "Информация для доставки курьером",
+        "en": "Courier delivery information",
+    },
+    "admin_no_orders_for_courier": {
+        "uz": "Hozircha kuryerga topshirish uchun tayyor buyurtmalar yo'q.",
+        "ru": "Пока нет заказов, готовых к передаче курьеру.",
+        "en": "No orders ready for courier handoff.",
+    },
+    "admin_invalid_category_length": {
+        "uz": "Kategoriya nomi 2 dan 80 belgigacha bo'lishi kerak.",
+        "ru": "Название категории должно быть от 2 до 80 символов.",
+        "en": "Category name must be 2 to 80 characters.",
+    },
 }
 
 
