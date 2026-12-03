@@ -8,6 +8,7 @@ from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, Message
 
 from app.bot.filters import CheckSubCB, LangCB, NavCB
+from app.bot.keyboards.admin import admin_main_menu_reply_keyboard
 from app.bot.keyboards.customer import (
     cancel_reply_keyboard,
     categories_keyboard,
@@ -259,6 +260,11 @@ async def on_language_selected(
             t(lang, "main_menu_welcome"),
             reply_markup=customer_main_menu_keyboard(lang),
         )
+        if callback.from_user.id in settings.admin_ids:
+            await callback.message.answer(
+                t(lang, "admin_welcome"),
+                reply_markup=admin_main_menu_reply_keyboard(lang),
+            )
         await _show_categories_or_channel_gate(
             bot=bot,
             user_id=callback.from_user.id,
@@ -317,11 +323,10 @@ async def cmd_admin(
         return
 
     if message.from_user.id in settings.admin_ids:
-        # Admin - show admin panel
-        from app.bot.keyboards.admin import admin_main_menu_keyboard
+        # Admin - show admin panel with reply keyboard
         await message.answer(
             t(lang, "admin_welcome"),
-            reply_markup=admin_main_menu_keyboard(lang),
+            reply_markup=admin_main_menu_reply_keyboard(lang),
         )
     else:
         # Not admin - show access denied
@@ -329,6 +334,19 @@ async def cmd_admin(
             t(lang, "admin_access_denied"),
             reply_markup=customer_main_menu_keyboard(lang),
         )
+
+
+@router.message(F.text.in_(_all_variants("admin_back_to_customer_menu")))
+async def on_back_to_customer_menu(
+    message: Message,
+    state: FSMContext,
+    lang: str,
+) -> None:
+    await state.clear()
+    await message.answer(
+        t(lang, "main_menu_welcome"),
+        reply_markup=customer_main_menu_keyboard(lang),
+    )
 
 
 @router.callback_query(NavCB.filter())
