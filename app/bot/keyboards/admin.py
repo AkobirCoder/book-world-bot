@@ -43,6 +43,28 @@ def admin_back_keyboard(lang: str) -> InlineKeyboardMarkup:
     return builder.as_markup()
 
 
+def admin_main_menu_reply_keyboard(lang: str) -> ReplyKeyboardMarkup:
+    """Persistent bottom reply keyboard for admin navigation."""
+    return ReplyKeyboardMarkup(
+        keyboard=[
+            [
+                KeyboardButton(text=t(lang, "admin_menu_orders")),
+                KeyboardButton(text=t(lang, "admin_menu_add_book")),
+            ],
+            [
+                KeyboardButton(text=t(lang, "admin_menu_stats")),
+                KeyboardButton(text=t(lang, "admin_menu_search")),
+            ],
+            [
+                KeyboardButton(text=t(lang, "admin_menu_broadcast")),
+                KeyboardButton(text=t(lang, "admin_menu_courier")),
+            ],
+            [KeyboardButton(text=t(lang, "admin_back_to_customer_menu"))],
+        ],
+        resize_keyboard=True,
+    )
+
+
 def admin_orders_list_keyboard(
     orders: list[dict], page: int, total_pages: int, cat_idx: int = -1, lang: str = "uz"
 ) -> InlineKeyboardMarkup:
