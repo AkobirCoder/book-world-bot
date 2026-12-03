@@ -31,11 +31,13 @@ from app.bot.keyboards.admin import (
     admin_broadcast_photo_keyboard,
     admin_cancel_reply_keyboard,
     admin_main_menu_keyboard,
+    admin_main_menu_reply_keyboard,
     admin_order_categories_keyboard,
     admin_order_detail_keyboard,
     admin_orders_list_keyboard,
     admin_search_type_keyboard,
 )
+from app.bot.keyboards.customer import customer_main_menu_keyboard
 from app.bot.states import AdminAddBook, AdminBroadcast, AdminSearch
 from app.database.repositories import (
     ORDER_STATUSES,
@@ -92,7 +94,110 @@ async def cmd_admin(message: Message, state: FSMContext, lang: str) -> None:
     await state.clear()
     await message.answer(
         t(lang, "admin_welcome"),
-        reply_markup=admin_main_menu_keyboard(lang),
+        reply_markup=admin_main_menu_reply_keyboard(lang),
+    )
+
+
+def _all_variants(key: str) -> set[str]:
+    return {t("uz", key), t("ru", key), t("en", key)}
+
+
+@router.message(F.text.in_(_all_variants("admin_menu_orders")))
+async def on_admin_menu_orders_reply(
+    message: Message, state: FSMContext, order_repo: OrderRepository, lang: str
+) -> None:
+    await state.clear()
+    categories = await order_repo.list_categories_with_orders()
+    await message.answer(
+        f"📋 <b>{t(lang, 'admin_purchase_orders')}</b>\n{t(lang, 'admin_select_category')}:",
+        reply_markup=admin_order_categories_keyboard(categories, lang=lang),
+    )
+
+
+@router.message(F.text.in_(_all_variants("admin_menu_add_book")))
+async def on_admin_menu_add_book_reply(
+    message: Message, state: FSMContext, lang: str
+) -> None:
+    await state.clear()
+    await state.set_state(AdminAddBook.title)
+    await message.answer(
+        f"{t(lang, 'admin_add_book_title')}\n1/9. {t(lang, 'admin_enter_book_title')}:",
+        reply_markup=admin_cancel_reply_keyboard(lang),
+    )
+
+
+@router.message(F.text.in_(_all_variants("admin_menu_stats")))
+async def on_admin_menu_stats_reply(
+    message: Message,
+    state: FSMContext,
+    book_repo: BookRepository,
+    order_repo: OrderRepository,
+    lang: str,
+) -> None:
+    await state.clear()
+    inv = await book_repo.get_inventory_stats()
+    ord_stats = await order_repo.get_order_stats()
+    text = (
+        f"📊 <b>{t(lang, 'admin_store_statistics')}</b>\n\n"
+        f"📚 {t(lang, 'admin_total_book_titles')}: <b>{inv['total_books']}</b> ta\n"
+        f"📦 {t(lang, 'admin_total_stock_copies')}: <b>{inv['total_stock']}</b> ta\n"
+        f"🧾 {t(lang, 'admin_total_orders')}: <b>{ord_stats['total_orders']}</b> ta\n"
+        f"✅ {t(lang, 'admin_confirmed_payments')}: <b>{ord_stats['paid_count']}</b> ta\n"
+        f"💰 {t(lang, 'admin_total_confirmed_sales')}: <b>{format_uzs(ord_stats['total_revenue'])} so'm</b>"
+    )
+    await message.answer(text, reply_markup=admin_back_keyboard(lang))
+
+
+@router.message(F.text.in_(_all_variants("admin_menu_search")))
+async def on_admin_menu_search_reply(
+    message: Message, state: FSMContext, lang: str
+) -> None:
+    await state.clear()
+    await message.answer(
+        f"🔎 <b>{t(lang, 'admin_search')}</b>\n{t(lang, 'admin_which_section_to_search')}:",
+        reply_markup=admin_search_type_keyboard(lang),
+    )
+
+
+@router.message(F.text.in_(_all_variants("admin_menu_broadcast")))
+async def on_admin_menu_broadcast_reply(
+    message: Message, state: FSMContext, lang: str
+) -> None:
+    await state.clear()
+    await state.set_state(AdminBroadcast.text)
+    await message.answer(
+        f"📢 <b>{t(lang, 'admin_upload_announcement')}</b>\n{t(lang, 'admin_enter_announcement_text')}:",
+        reply_markup=admin_cancel_reply_keyboard(lang),
+    )
+
+
+@router.message(F.text.in_(_all_variants("admin_menu_courier")))
+async def on_admin_menu_courier_reply(
+    message: Message, state: FSMContext, order_repo: OrderRepository, lang: str
+) -> None:
+    await state.clear()
+    orders = await order_repo.list_for_courier(limit=15)
+    if not orders:
+        await message.answer(
+            t(lang, "admin_no_orders_for_courier"),
+            reply_markup=admin_back_keyboard(lang),
+        )
+        return
+
+    blocks = [f"🚚 <b>{t(lang, 'admin_courier_delivery_info')}:</b>\n"]
+    for o in orders:
+        book = o.get("book_snapshot") or {}
+        blocks.append(
+            f"📦 <code>{html.escape(o['order_id'])}</code> | {html.escape(o.get('order_status', ''))}\n"
+            f"📘 {html.escape(book.get('title', ''))} ({format_uzs(o.get('amount_uzs', 0))} so‘m)\n"
+            f"👤 {html.escape(o.get('customer_name', ''))} | 📞 {html.escape(o.get('phone', ''))}\n"
+            f"📍 {html.escape(o.get('address', ''))}\n"
+            f"💬 {t(lang, 'admin_note')}: {html.escape(o.get('note') or '-')}\n"
+            "--------------------"
+        )
+    await message.answer(
+        "\n".join(blocks)[:4000],
+        reply_markup=admin_back_keyboard(lang),
     )
 
 
@@ -732,6 +837,19 @@ async def on_broadcast_confirm(
             f"{t(lang, 'admin_failed')}: {report.failed}",
             reply_markup=admin_back_keyboard(lang),
         )
+
+
+@router.message(F.text.in_(_all_variants("admin_back_to_customer_menu")))
+async def on_back_to_customer_menu(
+    message: Message,
+    state: FSMContext,
+    lang: str,
+) -> None:
+    await state.clear()
+    await message.answer(
+        t(lang, "main_menu_welcome"),
+        reply_markup=customer_main_menu_keyboard(lang),
+    )
 
 
 # --- Courier Handoff ---
