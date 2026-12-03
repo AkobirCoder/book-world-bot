@@ -427,6 +427,11 @@ TEXTS: dict[str, dict[str, str]] = {
         "ru": "⬅️ Админ меню",
         "en": "⬅️ Admin menu",
     },
+    "admin_back_to_customer_menu": {
+        "uz": "🏠 Asosiy menyu",
+        "ru": "🏠 Основное меню",
+        "en": "🏠 Main menu",
+    },
     "admin_prev_page": {
         "uz": "⬅️ Avvalgi",
         "ru": "⬅️ Предыдущая",
